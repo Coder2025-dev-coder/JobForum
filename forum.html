@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>JobBoard Forum</title>
+<style>
+  body {
+    margin: 0;
+    font-family: sans-serif;
+    color: white;
+    background: radial-gradient(circle at 50% 20%, #0d1b2a, #000814 70%);
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+  /* Stars */
+  .star {
+    position: absolute;
+    background: white;
+    border-radius: 50%;
+    opacity: 0.8;
+    animation: twinkle 3s infinite alternate, float 60s linear infinite;
+  }
+  @keyframes twinkle {
+    from { opacity: 0.2; }
+    to   { opacity: 1; }
+  }
+  @keyframes float {
+    from { transform: translateY(0) translateX(0); }
+    to   { transform: translateY(-200px) translateX(200px); }
+  }
+  /* Moon */
+  .moon {
+    position: absolute;
+    top: 50px;
+    right: 80px;
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff 60%, #ddd 80%, #aaa 100%);
+    box-shadow: 0 0 40px #fff, 0 0 80px #fff;
+    animation: moonGlow 6s ease-in-out infinite alternate;
+  }
+  @keyframes moonGlow {
+    from { box-shadow: 0 0 25px #fff, 0 0 60px #fff; }
+    to   { box-shadow: 0 0 40px #fff, 0 0 100px #fff; }
+  }
+  /* Header */
+  .header {
+    padding: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(0,0,0,0.6);
+    border-bottom: 1px solid #333;
+    z-index: 2;
+    position: relative;
+  }
+  /* Job Cards */
+  .job-card {
+    background: rgba(0,0,0,0.7);
+    border: 1px solid #333;
+    padding: 16px;
+    border-radius: 12px;
+    margin: 12px 0;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    z-index: 2;
+    position: relative;
+  }
+  .job-title { font-weight: 700; font-size: 18px; margin: 0; }
+  .job-company { color: #ccc; margin: 4px 0; }
+  .job-desc { margin: 6px 0; }
+  .job-meta { font-size: 13px; color: #aaa; }
+  input,textarea {
+    width: 100%;
+    padding: 10px;
+    margin-top: 8px;
+    border-radius: 8px;
+    border: none;
+    background: #111;
+    color: #eee;
+  }
+  button {
+    margin-top: 10px;
+    padding: 10px 16px;
+    border-radius: 8px;
+    border: 0;
+    cursor: pointer;
+    font-weight: 700;
+    background: #2563eb;
+    color: #fff;
+  }
+</style>
+</head>
+<body>
+  <div class="moon"></div>
+  <!-- Header -->
+  <div class="header">
+    <h1>💼 JobBoard Forum</h1>
+    <button onclick="logout()">Logout</button>
+  </div>
+
+  <!-- Content -->
+  <div style="padding:18px">
+    <h2>Available Jobs</h2>
+    <div id="jobs">
+      <div class="job-card">
+        <p class="job-title">Frontend Developer</p>
+        <p class="job-company">TechCorp</p>
+        <p class="job-desc">Build responsive web UIs with React.</p>
+        <p class="job-meta">Posted 2 days ago • Remote</p>
+      </div>
+    </div>
+
+    <h2 style="margin-top:24px">Post a Job</h2>
+    <div class="job-card" style="max-width:600px">
+      <input type="text" id="jobTitle" placeholder="Job Title" />
+      <input type="text" id="jobCompany" placeholder="Company" />
+      <textarea id="jobDesc" placeholder="Job Description"></textarea>
+      <button onclick="postJob()">Post Job</button>
+    </div>
+  </div>
+
+<script>
+function createStars(count=80) {
+  for (let i = 0; i < count; i++) {
+    const star = document.createElement("div");
+    star.className = "star";
+    const size = Math.random() * 3 + 1;
+    star.style.width = size + "px";
+    star.style.height = size + "px";
+    star.style.top = Math.random() * 100 + "%";
+    star.style.left = Math.random() * 100 + "%";
+    star.style.animationDuration = (Math.random() * 40 + 30) + "s";
+    document.body.appendChild(star);
+  }
+}
+createStars();
+
+if(localStorage.getItem('jobboard-loggedin')!=='true'){
+  window.location.href="login.html";
+}
+function logout(){
+  localStorage.removeItem('jobboard-loggedin');
+  window.location.href="login.html";
+}
+function postJob(){
+  const t=document.getElementById('jobTitle').value.trim();
+  const c=document.getElementById('jobCompany').value.trim();
+  const d=document.getElementById('jobDesc').value.trim();
+  if(!t||!c||!d){alert("Fill all fields!");return;}
+  const job=document.createElement('div');
+  job.className='job-card';
+  job.innerHTML=`
+    <p class="job-title">${t}</p>
+    <p class="job-company">${c}</p>
+    <p class="job-desc">${d}</p>
+    <p class="job-meta">Just posted • User submission</p>`;
+  document.getElementById('jobs').prepend(job);
+  document.getElementById('jobTitle').value='';
+  document.getElementById('jobCompany').value='';
+  document.getElementById('jobDesc').value='';
+}
+</script>
+</body>
+</html>
